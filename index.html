@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión Ciclo del Agua - El Viaje de Gotín</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes amigables para niños -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <!-- React, ReactDOM y Babel Standalone -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(145deg, #dbeafe 0%, #bae6fd 48%, #e0f2fe 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0px) scale(0.8); opacity: 0; }
+      25% { opacity: 0.92; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(-140px) scale(1.25); opacity: 0; }
+    }
+
+    @keyframes rainFall {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0; }
+      15% { opacity: 1; }
+      90% { opacity: 0.95; }
+      100% { transform: translateY(165px) translateX(-14px); opacity: 0; }
+    }
+
+    @keyframes snowFall {
+      0% { transform: translateY(0px) translateX(0px) rotate(0deg); opacity: 0; }
+      20% { opacity: 1; }
+      50% { transform: translateY(80px) translateX(10px) rotate(180deg); }
+      100% { transform: translateY(165px) translateX(-8px) rotate(360deg); opacity: 0; }
+    }
+
+    @keyframes sunSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+
+    @keyframes riverFlow {
+      0% { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes windBlow {
+      0% { stroke-dashoffset: 60; opacity: 0.2; }
+      50% { opacity: 0.85; }
+      100% { stroke-dashoffset: 0; opacity: 0.2; }
+    }
+
+    @keyframes bounceGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes trophyPop {
+      0% { transform: scale(0.5) rotate(-12deg); }
+      60% { transform: scale(1.18) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .vapor-particle { animation: floatUp linear infinite; }
+    .rain-drop { animation: rainFall linear infinite; }
+    .snow-flake { animation: snowFall linear infinite; }
+    .sun-rays { transform-origin: 105px 85px; animation: sunSpin 26s linear infinite; }
+    .cloud-gentle { animation: cloudDrift 6s ease-in-out infinite; }
+    .river-stream { stroke-dasharray: 12 12; animation: riverFlow 1.5s linear infinite; }
+    .wind-stream { stroke-dasharray: 18 12; animation: windBlow 2.4s linear infinite; }
+    .animate-bounce-gentle { animation: bounceGentle 2.2s ease-in-out infinite; }
+    .trophy-unlocked { animation: trophyPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Sliders táctiles amigables */
+    input[type="range"].kid-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16);
+    }
+
+    input[type="range"].kid-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #0284c7;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].kid-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].kid-slider::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #0284c7;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Etapas principales del ciclo del agua con temperaturas reales (-10°C a 45°C)
+    const STAGES_INFO = {
+      evaporacion: {
+        id: 'evaporacion',
+        name: '1. Evaporación',
+        shortName: 'Evaporación',
+        emoji: '☀️',
+        color: 'from-amber-400 to-orange-500',
+        badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
+        activeRing: 'ring-4 ring-amber-300',
+        presetTemp: 38,
+        presetHumidity: 30,
+        title: '¡El Sol calienta el agua y sube vapor!',
+        explanation:
+          'Cuando el Sol calienta los océanos, ríos y lagos (más de 26°C), el agua líquida se convierte en vapor invisible y ligero que flota hacia el cielo.',
+        funFact: 'El calor del Sol es el motor gigante que impulsa todo el ciclo del agua en la Tierra.'
+      },
+      condensacion: {
+        id: 'condensacion',
+        name: '2. Condensación',
+        shortName: 'Condensación',
+        emoji: '☁️',
+        color: 'from-sky-400 to-blue-500',
+        badgeBg: 'bg-sky-100 text-sky-900 border-sky-300',
+        activeRing: 'ring-4 ring-sky-300',
+        presetTemp: 16,
+        presetHumidity: 62,
+        title: '¡Se forman nubes esponjosas en lo alto!',
+        explanation:
+          'Al subir muy alto donde el aire es fresco, el vapor se enfría y se transforma en millones de gotitas microscópicas que se abrazan para formar nubes.',
+        funFact: '¡Una nube blanca promedio puede pesar tanto como 100 elefantes, pero flota porque sus gotas son diminutas!'
+      },
+      precipitacion: {
+        id: 'precipitacion',
+        name: '3. Precipitación',
+        shortName: 'Precipitación',
+        emoji: '🌧️',
+        color: 'from-indigo-500 to-blue-700',
+        badgeBg: 'bg-indigo-100 text-indigo-900 border-indigo-300',
+        activeRing: 'ring-4 ring-indigo-300',
+        presetTemp: 8,
+        presetHumidity: 88,
+        title: '¡Cae lluvia o nieve hacia la Tierra!',
+        explanation:
+          'Cuando las nubes tienen muchísima humedad y sus gotas se vuelven pesadas, caen en forma de lluvia. Si la temperatura baja de 2°C, ¡cae nieve blanca!',
+        funFact: 'Cuando hace mucho frío en las montañas, la precipitación cae como copos de nieve con formas únicas.'
+      },
+      recoleccion: {
+        id: 'recoleccion',
+        name: '4. Recolección',
+        shortName: 'Recolección',
+        emoji: '🌊',
+        color: 'from-teal-400 to-emerald-600',
+        badgeBg: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        activeRing: 'ring-4 ring-emerald-300',
+        presetTemp: 18,
+        presetHumidity: 24,
+        title: '¡El agua vuelve a los ríos, tierra y mar!',
+        explanation:
+          'El agua caída resbala por las montañas formando ríos, se filtra en el suelo como agua subterránea para las raíces y regresa al mar para reiniciar el viaje.',
+        funFact: '¡El agua que bebes hoy es la misma que bebieron los dinosaurios hace millones de años!'
+      }
+    };
+
+    // Ejemplos cotidianos para conectar con los niños
+    const DAILY_EXAMPLES = [
+      {
+        id: 'ropa',
+        stage: 'evaporacion',
+        emoji: '👕',
+        label: 'Ropa secándose al sol',
+        temp: 40,
+        humidity: 28,
+        story:
+          'Cuando tiendes ropa mojada bajo el Sol brillante, el calor transforma el agua de la tela en vapor que sube al aire. ¡Así la ropa queda sequita gracias a la Evaporación!'
+      },
+      {
+        id: 'vaso',
+        stage: 'condensacion',
+        emoji: '🥤',
+        label: 'Vaso frío que "suda"',
+        temp: 14,
+        humidity: 64,
+        story:
+          'Al servir jugo muy frío en un vaso, el vapor de agua invisible del aire toca el vidrio helado y se vuelve gotitas por fuera. ¡Exactamente igual que la Condensación de las nubes!'
+      },
+      {
+        id: 'jardin',
+        stage: 'precipitacion',
+        emoji: '🌻',
+        label: 'Lluvia regando flores',
+        temp: 10,
+        humidity: 90,
+        story:
+          'Las nubes cargadas dejan caer sus gotas sobre parques, bosques y jardines. Las plantas absorben esta agua fresca durante la Precipitación.'
+      },
+      {
+        id: 'charco',
+        stage: 'recoleccion',
+        emoji: '🦆',
+        label: 'Río y agua subterránea',
+        temp: 17,
+        humidity: 20,
+        story:
+          'Tras llover, parte del agua corre por los arroyos hacia el lago y otra parte se filtra bajo la tierra formando reservas subterráneas. ¡Eso es la Recolección!'
+      }
+    ];
+
+    // Misiones interactivas vinculadas directamente a los Trofeos
+    const MISSIONS = [
+      {
+        id: 'evap_master',
+        trophyId: 'trophy_sun',
+        emoji: '☀️',
+        prompt: 'Misión 1: ¡Activa la Evaporación! Sube la temperatura del Sol a 30°C o más.',
+        check: (temp, humidity, stage) => temp >= 30 && stage === 'evaporacion'
+      },
+      {
+        id: 'cloud_builder',
+        trophyId: 'trophy_cloud',
+        emoji: '☁️',
+        prompt: 'Misión 2: ¡Forma nubes en las alturas! Pon temperatura templada (8°C a 25°C) y humedad media (45% a 74%).',
+        check: (temp, humidity, stage) => stage === 'condensacion'
+      },
+      {
+        id: 'snow_wizard',
+        trophyId: 'trophy_snow',
+        emoji: '❄️',
+        prompt: 'Misión 3: ¡Haz que nieve en la montaña! Baja la temperatura a 0°C o menos y sube la humedad al 75% o más.',
+        check: (temp, humidity, stage) => temp <= 0 && humidity >= 75 && stage === 'precipitacion'
+      },
+      {
+        id: 'river_guardian',
+        trophyId: 'trophy_river',
+        emoji: '🌊',
+        prompt: 'Misión 4: ¡Llena los ríos y el subsuelo! Pon temperatura suave (5°C a 25°C) y humedad baja (menos de 45%).',
+        check: (temp, humidity, stage) => stage === 'recoleccion'
+      }
+    ];
+
+    // Catálogo de Trofeos para la Vitrina de Trofeos
+    const TROPHIES_CATALOG = [
+      {
+        id: 'trophy_sun',
+        icon: '🌞',
+        title: 'Medalla Rayo Solar',
+        subtitle: 'Maestro de la Evaporación',
+        description: '¡Ganada por calentar el océano con el Sol y convertir el agua en vapor ascendente!',
+        bgGradient: 'from-amber-300 via-yellow-400 to-orange-400',
+        borderColor: 'border-amber-500'
+      },
+      {
+        id: 'trophy_cloud',
+        icon: '⛅',
+        title: 'Copa Nube Esponjosa',
+        subtitle: 'Arquitecto de las Nubes',
+        description: '¡Ganada por enfriar el vapor en las alturas y formar grandes nubes de gotitas!',
+        bgGradient: 'from-sky-300 via-cyan-400 to-blue-500',
+        borderColor: 'border-sky-500'
+      },
+      {
+        id: 'trophy_snow',
+        icon: '🏔️',
+        title: 'Trofeo Cumbre Nevada',
+        subtitle: 'Guardián de la Precipitación',
+        description: '¡Ganado por combinar frío intenso y humedad alta para hacer nevar sobre las montañas!',
+        bgGradient: 'from-indigo-400 via-purple-500 to-blue-600',
+        borderColor: 'border-indigo-500'
+      },
+      {
+        id: 'trophy_river',
+        icon: '🐢',
+        title: 'Emblema Río Cristalino',
+        subtitle: 'Protector de la Recolección',
+        description: '¡Ganado por guiar el agua de lluvia por los ríos y acuíferos subterráneos hasta el mar!',
+        bgGradient: 'from-emerald-300 via-teal-400 to-green-600',
+        borderColor: 'border-emerald-500'
+      },
+      {
+        id: 'trophy_explorer',
+        icon: '🏆',
+        title: 'Gran Trofeo Gotín de Oro',
+        subtitle: 'Experto Total del Ciclo del Agua',
+        description: '¡Premio especial desbloqueado al explorar las 4 etapas del ciclo del agua!',
+        bgGradient: 'from-yellow-300 via-amber-400 to-rose-400',
+        borderColor: 'border-yellow-500'
+      }
+    ];
+
+    function App() {
+      // Estado climático (-10°C a 45°C, Humedad/Viento 0% a 100%)
+      const [temperature, setTemperature] = useState(36);
+      const [humidityWind, setHumidityWind] = useState(30);
+      const [activeExample, setActiveExample] = useState(null);
+      const [showHelpModal, setShowHelpModal] = useState(false);
+
+      // Seguimiento de etapas exploradas y trofeos desbloqueados (con persistencia segura)
+      const [visitedStages, setVisitedStages] = useState(['evaporacion']);
+      const [unlockedTrophies, setUnlockedTrophies] = useState(() => {
+        try {
+          const saved = localStorage.getItem('gotin_trophies_v1');
+          return saved ? JSON.parse(saved) : [];
+        } catch {
+          return [];
+        }
+      });
+
+      const [selectedTrophy, setSelectedTrophy] = useState(null);
+      const [celebrationBanner, setCelebrationBanner] = useState(null);
+
+      // Guardar trofeos en localStorage
+      useEffect(() => {
+        try {
+          localStorage.setItem('gotin_trophies_v1', JSON.stringify(unlockedTrophies));
+        } catch {
+          // Ignorar si el almacenamiento está restringido
+        }
+      }, [unlockedTrophies]);
+
+      // Calcular etapa actual de forma clara y predecible
+      const currentStageKey = useMemo(() => {
+        if (humidityWind >= 75 && temperature <= 25) {
+          return 'precipitacion';
+        }
+        if (temperature >= 26 && humidityWind < 75) {
+          return 'evaporacion';
+        }
+        if (humidityWind >= 45 && humidityWind < 75 && temperature < 26) {
+          return 'condensacion';
+        }
+        return 'recoleccion';
+      }, [temperature, humidityWind]);
+
+      const currentStage = STAGES_INFO[currentStageKey];
+      const isSnowing = currentStageKey === 'precipitacion' && temperature <= 2;
+
+      // Registrar etapa visitada y desbloquear trofeo de Explorador si visitó las 4
+      useEffect(() => {
+        setVisitedStages((prev) => {
+          const next = prev.includes(currentStageKey) ? prev : [...prev, currentStageKey];
+          if (next.length === 4 && !unlockedTrophies.includes('trophy_explorer')) {
+            unlockTrophy('trophy_explorer');
+          }
+          return next;
+        });
+      }, [currentStageKey]);
+
+      const unlockTrophy = (trophyId) => {
+        setUnlockedTrophies((prev) => {
+          if (prev.includes(trophyId)) return prev;
+          const trophyObj = TROPHIES_CATALOG.find((t) => t.id === trophyId);
+          if (trophyObj) {
+            setCelebrationBanner(trophyObj);
+          }
+          return [...prev, trophyId];
+        });
+      };
+
+      // Ocultar banner de celebración tras unos segundos
+      useEffect(() => {
+        if (!celebrationBanner) return;
+        const timer = setTimeout(() => setCelebrationBanner(null), 4000);
+        return () => clearTimeout(timer);
+      }, [celebrationBanner]);
+
+      // Verificar misiones activas automáticamente
+      useEffect(() => {
+        MISSIONS.forEach((mission) => {
+          if (!unlockedTrophies.includes(mission.trophyId)) {
+            if (mission.check(temperature, humidityWind, currentStageKey)) {
+              unlockTrophy(mission.trophyId);
+            }
+          }
+        });
+      }, [temperature, humidityWind, currentStageKey, unlockedTrophies]);
+
+      // Próxima misión pendiente
+      const nextPendingMission = useMemo(() => {
+        return MISSIONS.find((m) => !unlockedTrophies.includes(m.trophyId)) || null;
+      }, [unlockedTrophies]);
+
+      // Manejadores de interacción
+      const handleSelectStage = (stageKey) => {
+        const st = STAGES_INFO[stageKey];
+        setTemperature(st.presetTemp);
+        setHumidityWind(st.presetHumidity);
+        setActiveExample(null);
+      };
+
+      const handleSelectExample = (ex) => {
+        setTemperature(ex.temp);
+        setHumidityWind(ex.humidity);
+        setActiveExample(ex);
+      };
+
+      const handleResetTrophies = () => {
+        setUnlockedTrophies([]);
+        setVisitedStages([currentStageKey]);
+        setSelectedTrophy(null);
+        setCelebrationBanner(null);
+        try {
+          localStorage.removeItem('gotin_trophies_v1');
+        } catch {}
+      };
+
+      // Variables visuales para el paisaje SVG
+      const normalizedTemp = Math.max(0, Math.min(1, (temperature + 10) / 55)); // 0 a 1
+      const sunRadius = 25 + normalizedTemp * 17;
+      const sunGlowOpacity = 0.25 + normalizedTemp * 0.55;
+      const cloudCount = Math.max(1, Math.min(3, Math.ceil(humidityWind / 32)));
+      const cloudFill =
+        currentStageKey === 'precipitacion'
+          ? '#64748b'
+          : currentStageKey === 'condensacion'
+          ? '#e2e8f0'
+          : '#ffffff';
+
+      const waterOffset =
+        currentStageKey === 'recoleccion' ? -7 : currentStageKey === 'evaporacion' ? 5 : 0;
+
+      const skyColors = useMemo(() => {
+        if (currentStageKey === 'precipitacion') return ['#334155', '#64748b', '#94a3b8'];
+        if (temperature >= 30) return ['#0284c7', '#38bdf8', '#fef08a'];
+        if (temperature <= 2) return ['#1e3a8a', '#60a5fa', '#e0f2fe'];
+        return ['#0284c7', '#60a5fa', '#bae6fd'];
+      }, [currentStageKey, temperature]);
+
+      return (
+        <div className="min-h-screen flex flex-col justify-between pb-8">
+          {/* Encabezado Superior */}
+          <header className="bg-white/95 backdrop-blur-md border-b-4 border-sky-300 shadow-sm sticky top-0 z-30">
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-2xl sm:text-3xl shadow-md animate-bounce-gentle">
+                  💧
+                </div>
+                <div>
+                  <h1 className="text-xl sm:text-3xl font-bold text-sky-900 leading-tight">
+                    Misión Ciclo del Agua
+                  </h1>
+                  <p className="text-xs sm:text-sm font-bold text-sky-600">
+                    ¡Acompaña a Gotín en su gran aventura por la naturaleza!
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 sm:gap-3">
+                <a
+                  href="#zona-trofeos"
+                  className="flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 px-3.5 py-1.5 rounded-full shadow-sm transition active:scale-95"
+                >
+                  <span className="text-lg">🏆</span>
+                  <span className="font-extrabold text-amber-950 text-xs sm:text-sm">
+                    Trofeos: {unlockedTrophies.length} / {TROPHIES_CATALOG.length}
+                  </span>
+                </a>
+
+                <button
+                  onClick={() => setShowHelpModal(true)}
+                  className="bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-bold px-3.5 py-2 rounded-full shadow-md transition flex items-center gap-1.5 text-xs sm:text-sm"
+                >
+                  <span>💡</span>
+                  <span>Ayuda</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Notificación Flotante al Ganar un Trofeo */}
+          {celebrationBanner && (
+            <div className="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-4 border-white rounded-3xl p-4 shadow-2xl flex items-center gap-3 trophy-unlocked">
+              <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-3xl shadow-inner shrink-0">
+                {celebrationBanner.icon}
+              </div>
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-wider text-amber-950 bg-white/70 px-2 py-0.5 rounded-full">
+                  ¡Nuevo Trofeo Desbloqueado!
+                </span>
+                <h4 className="text-base sm:text-lg font-bold text-amber-950 leading-tight mt-0.5">
+                  {celebrationBanner.title}
+                </h4>
+                <p className="text-xs font-bold text-amber-900">
+                  Míralo en tu Vitrina de Trofeos abajo 👇
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Instrucciones Breves */}
+          <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 mt-3">
+            <div className="bg-white/90 border-2 border-sky-200 rounded-2xl px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-700">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">🧭</span>
+                <span>
+                  <strong>¿Cómo explorar?</strong> Desliza los controles de{' '}
+                  <span className="text-amber-600 font-extrabold">Temperatura (°C)</span> y{' '}
+                  <span className="text-sky-600 font-extrabold">Viento / Humedad</span>, o toca elementos del dibujo para ganar todos los trofeos.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Área Principal del Simulador */}
+          <main className="max-w-7xl w-full mx-auto px-3 sm:px-6 mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Columna Izquierda: Escenario Interactivo + Botones de Etapas + Ejemplos */}
+            <section className="lg:col-span-7 flex flex-col gap-4">
+              <div className="bg-white rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-sky-200">
+                {/* Barra superior del paisaje */}
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+                  <span
+                    className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-sm sm:text-base font-extrabold border-2 shadow-sm ${currentStage.badgeBg}`}
+                  >
+                    <span className="text-lg">{currentStage.emoji}</span>
+                    <span>Etapa actual: {currentStage.shortName}</span>
+                  </span>
+
+                  <div className="flex items-center gap-2.5 text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-100 px-3.5 py-1 rounded-full border border-slate-200">
+                    <span>🌡️ {temperature}°C</span>
+                    <span>•</span>
+                    <span>💧 {humidityWind}% Humedad</span>
+                  </div>
+                </div>
+
+                {/* Escenario SVG Interactivo */}
+                <div className="w-full rounded-2xl overflow-hidden border-2 border-sky-200 shadow-inner bg-sky-100">
+                  <svg
+                    viewBox="0 0 800 450"
+                    className="w-full h-auto block"
+                    role="img"
+                    aria-label="Simulador visual del ciclo del agua"
+                  >
+                    <defs>
+                      <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor={skyColors[0]} />
+                        <stop offset="55%" stopColor={skyColors[1]} />
+                        <stop offset="100%" stopColor={skyColors[2]} />
+                      </linearGradient>
+
+                      <linearGradient id="mountainGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#64748b" />
+                        <stop offset="50%" stopColor="#475569" />
+                        <stop offset="100%" stopColor="#334155" />
+                      </linearGradient>
+
+                      <linearGradient id="grassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#4ade80" />
+                        <stop offset="100%" stopColor="#16a34a" />
+                      </linearGradient>
+
+                      <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#38bdf8" />
+                        <stop offset="55%" stopColor="#0284c7" />
+                        <stop offset="100%" stopColor="#0369a1" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Cielo dinámico */}
+                    <rect x="0" y="0" width="800" height="450" fill="url(#skyGrad)" />
+
+                    {/* Corrientes de viento suaves en el cielo */}
+                    {humidityWind >= 35 && (
+                      <g opacity="0.55">
+                        <path
+                          d="M 190 140 Q 250 125 310 140"
+                          stroke="#ffffff"
+                          strokeWidth="3"
+                          fill="none"
+                          strokeLinecap="round"
+                          className="wind-stream"
+                        />
+                        <path
+                          d="M 440 125 Q 510 110 580 125"
+                          stroke="#ffffff"
+                          strokeWidth="3"
+                          fill="none"
+                          strokeLinecap="round"
+                          className="wind-stream"
+                        />
+                      </g>
+                    )}
+
+                    {/* Sol Interactivo */}
+                    <g
+                      className="cursor-pointer"
+                      onClick={() => handleSelectStage('evaporacion')}
+                    >
+                      <title>Haz clic en el Sol para activar la Evaporación</title>
+                      <circle
+                        cx="105"
+                        cy="85"
+                        r={sunRadius + 24}
+                        fill="#fde047"
+                        opacity={sunGlowOpacity}
+                      />
+                      <g className="sun-rays" opacity={0.35 + normalizedTemp * 0.65}>
+                        {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+                          <line
+                            key={deg}
+                            x1="105"
+                            y1={85 - sunRadius - 8}
+                            x2="105"
+                            y2={85 - sunRadius - 21}
+                            stroke="#facc15"
+                            strokeWidth="5"
+                            strokeLinecap="round"
+                            transform={`rotate(${deg} 105 85)`}
+                          />
+                        ))}
+                      </g>
+                      <circle
+                        cx="105"
+                        cy="85"
+                        r={sunRadius}
+                        fill="#facc15"
+                        stroke="#f59e0b"
+                        strokeWidth="4"
+                      />
+                      <circle cx="96" cy="80" r="3" fill="#78350f" />
+                      <circle cx="114" cy="80" r="3" fill="#78350f" />
+                      <path
+                        d="M 96 91 Q 105 99 114 91"
+                        stroke="#78350f"
+                        strokeWidth="3"
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                    </g>
+
+                    {/* Montañas con nieve */}
+                    <polygon points="390,335 565,110 740,335" fill="url(#mountainGrad)" />
+                    <polygon points="525,335 700,138 845,335" fill="#475569" />
+
+                    {/* Nieve en cumbres (crece cuando hace frío) */}
+                    <polygon
+                      points={
+                        temperature <= 2
+                          ? '565,110 492,204 528,195 560,212 595,194 635,205'
+                          : '565,110 520,168 542,162 560,176 580,161 604,169'
+                      }
+                      fill="#ffffff"
+                    />
+                    <polygon
+                      points="700,138 662,182 684,177 700,189 719,176 736,183"
+                      fill="#f1f5f9"
+                    />
+
+                    {/* Pradera verde */}
+                    <path
+                      d="M 0 330 Q 210 292 430 330 L 800 330 L 800 390 L 0 390 Z"
+                      fill="url(#grassGrad)"
+                    />
+
+                    {/* Capa de tierra y agua subterránea (Acuífero) */}
+                    <rect x="0" y="388" width="800" height="62" fill="#78350f" />
+                    <path
+                      d="M 380 412 Q 520 402 680 415 L 780 415 L 780 438 L 360 438 Z"
+                      fill="#0284c7"
+                      opacity="0.75"
+                    />
+                    <text x="565" y="430" textAnchor="middle" fontSize="12" fontWeight="800" fill="#e0f2fe">
+                      💧 Agua Subterránea (Acuífero)
+                    </text>
+
+                    {/* Lago / Océano */}
+                    <g
+                      className="cursor-pointer"
+                      onClick={() => handleSelectStage('recoleccion')}
+                    >
+                      <title>Haz clic en el lago para ver la Recolección</title>
+                      <path
+                        d={`M 0 ${338 + waterOffset} Q 185 ${328 + waterOffset} 400 ${
+                          344 + waterOffset
+                        } L 400 450 L 0 450 Z`}
+                        fill="url(#waterGrad)"
+                      />
+                      <path
+                        d={`M 45 ${362 + waterOffset} Q 75 ${355 + waterOffset} 105 ${
+                          362 + waterOffset
+                        }`}
+                        stroke="#bae6fd"
+                        strokeWidth="3"
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d={`M 185 ${376 + waterOffset} Q 220 ${369 + waterOffset} 255 ${
+                          376 + waterOffset
+                        }`}
+                        stroke="#bae6fd"
+                        strokeWidth="3"
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                    </g>
+
+                    {/* Río que desciende desde la montaña */}
+                    <g
+                      className="cursor-pointer"
+                      onClick={() => handleSelectStage('recoleccion')}
+                    >
+                      <path
+                        d="M 555 208 Q 525 262 480 292 T 375 352"
+                        stroke="#0284c7"
+                        strokeWidth={currentStageKey === 'recoleccion' ? '22' : '15'}
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M 555 208 Q 525 262 480 292 T 375 352"
+                        stroke="#bae6fd"
+                        strokeWidth="4"
+                        fill="none"
+                        strokeLinecap="round"
+                        className="river-stream"
+                      />
+                    </g>
+
+                    {/* Árboles */}
+                    <g transform="translate(430, 290)">
+                      <rect x="11" y="24" width="8" height="18" rx="3" fill="#78350f" />
+                      <circle cx="15" cy="18" r="16" fill="#15803d" />
+                      <circle cx="8" cy="22" r="11" fill="#16a34a" />
+                      <circle cx="22" cy="22" r="11" fill="#22c55e" />
+                    </g>
+                    <g transform="translate(720, 296)">
+                      <rect x="11" y="24" width="8" height="18" rx="3" fill="#78350f" />
+                      <circle cx="15" cy="18" r="17" fill="#15803d" />
+                      <circle cx="23" cy="21" r="12" fill="#22c55e" />
+                    </g>
+
+                    {/* Partículas de Vapor (Evaporación) */}
+                    {temperature >= 20 && (
+                      <g>
+                        {[75, 135, 195, 255, 315].map((xPos, idx) => (
+                          <g
+                            key={xPos}
+                            className="vapor-particle"
+                            style={{
+                              animationDuration: `${Math.max(1.7, 4.1 - normalizedTemp * 2.1)}s`,
+                              animationDelay: `${idx * 0.42}s`
+                            }}
+                          >
+                            <path
+                              d={`M ${xPos} 326 Q ${xPos - 8} 306 ${xPos} 286 T ${xPos} 246`}
+                              stroke="#ffffff"
+                              strokeWidth="4"
+                              fill="none"
+                              strokeLinecap="round"
+                              opacity="0.88"
+                            />
+                            <circle cx={xPos} cy="238" r="4" fill="#ffffff" opacity="0.88" />
+                          </g>
+                        ))}
+                      </g>
+                    )}
+
+                    {/* Nubes (Condensación) */}
+                    <g
+                      className="cursor-pointer cloud-gentle"
+                      onClick={() => handleSelectStage('condensacion')}
+                    >
+                      <title>Haz clic en las nubes para probar la Condensación</title>
+                      <g transform="translate(260, 62)">
+                        <circle cx="45" cy="42" r="30" fill={cloudFill} />
+                        <circle cx="82" cy="30" r="36" fill={cloudFill} />
+                        <circle cx="122" cy="36" r="32" fill={cloudFill} />
+                        <circle cx="152" cy="46" r="24" fill={cloudFill} />
+                        <rect x="35" y="42" width="122" height="28" rx="14" fill={cloudFill} />
+                        <circle cx="80" cy="43" r="3" fill="#334155" />
+                        <circle cx="105" cy="43" r="3" fill="#334155" />
+                        <path
+                          d={
+                            currentStageKey === 'precipitacion'
+                              ? 'M 86 54 Q 92 49 99 54'
+                              : 'M 86 50 Q 92 56 99 50'
+                          }
+                          stroke="#334155"
+                          strokeWidth="2.5"
+                          fill="none"
+                          strokeLinecap="round"
+                        />
+                      </g>
+
+                      {cloudCount >= 2 && (
+                        <g transform="translate(475, 50)">
+                          <circle cx="40" cy="40" r="28" fill={cloudFill} />
+                          <circle cx="76" cy="28" r="35" fill={cloudFill} />
+                          <circle cx="115" cy="34" r="30" fill={cloudFill} />
+                          <circle cx="144" cy="44" r="23" fill={cloudFill} />
+                          <rect x="32" y="40" width="118" height="26" rx="13" fill={cloudFill} />
+                        </g>
+                      )}
+
+                      {cloudCount >= 3 && (
+                        <g transform="translate(630, 80) scale(0.8)">
+                          <circle cx="40" cy="40" r="28" fill={cloudFill} />
+                          <circle cx="76" cy="28" r="35" fill={cloudFill} />
+                          <circle cx="115" cy="34" r="30" fill={cloudFill} />
+                          <rect x="32" y="40" width="90" height="25" rx="12" fill={cloudFill} />
+                        </g>
+                      )}
+                    </g>
+
+                    {/* Lluvia o Nieve (Precipitación) */}
+                    {currentStageKey === 'precipitacion' && (
+                      <g
+                        className="cursor-pointer"
+                        onClick={() => handleSelectStage('precipitacion')}
+                      >
+                        {[310, 345, 380, 415, 515, 550, 585, 620, 655].map((xPos, idx) =>
+                          isSnowing ? (
+                            <g
+                              key={xPos}
+                              className="snow-flake"
+                              style={{
+                                animationDuration: `${1.8 + (idx % 3) * 0.35}s`,
+                                animationDelay: `${(idx % 4) * 0.3}s`
+                              }}
+                            >
+                              <circle cx={xPos} cy="132" r="5" fill="#ffffff" />
+                              <line x1={xPos - 6} y1="132" x2={xPos + 6} y2="132" stroke="#ffffff" strokeWidth="2" />
+                              <line x1={xPos} y1="126" x2={xPos} y2="138" stroke="#ffffff" strokeWidth="2" />
+                            </g>
+                          ) : (
+                            <g
+                              key={xPos}
+                              className="rain-drop"
+                              style={{
+                                animationDuration: `${0.95 + (idx % 3) * 0.2}s`,
+                                animationDelay: `${(idx % 5) * 0.22}s`
+                              }}
+                            >
+                              <line
+                                x1={xPos}
+                                y1="126"
+                                x2={xPos - 4}
+                                y2="142"
+                                stroke="#38bdf8"
+                                strokeWidth="3.5"
+                                strokeLinecap="round"
+                              />
+                            </g>
+                          )
+                        )}
+                      </g>
+                    )}
+
+                    {/* Etiquetas interactivas dentro del mapa */}
+                    <g>
+                      <g className="cursor-pointer" onClick={() => handleSelectStage('evaporacion')}>
+                        <rect x="92" y="262" width="124" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" strokeWidth="2" />
+                        <text x="154" y="281" textAnchor="middle" fontSize="13" fontWeight="800" fill="#92400e">
+                          ⬆️ Evaporación
+                        </text>
+                      </g>
+
+                      <g className="cursor-pointer" onClick={() => handleSelectStage('condensacion')}>
+                        <rect x="328" y="20" width="134" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
+                        <text x="395" y="39" textAnchor="middle" fontSize="13" fontWeight="800" fill="#075985">
+                          ☁️ Condensación
+                        </text>
+                      </g>
+
+                      <g className="cursor-pointer" onClick={() => handleSelectStage('precipitacion')}>
+                        <rect x="518" y="150" width="132" height="28" rx="14" fill="#e0e7ff" stroke="#4f46e5" strokeWidth="2" />
+                        <text x="584" y="169" textAnchor="middle" fontSize="13" fontWeight="800" fill="#3730a3">
+                          ⬇️ Precipitación
+                        </text>
+                      </g>
+
+                      <g className="cursor-pointer" onClick={() => handleSelectStage('recoleccion')}>
+                        <rect x="195" y="394" width="130" height="28" rx="14" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
+                        <text x="260" y="413" textAnchor="middle" fontSize="13" fontWeight="800" fill="#065f46">
+                          🌊 Recolección
+                        </text>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+
+                {/* Botones de las 4 Etapas */}
+                <div className="mt-3.5">
+                  <div className="flex items-center justify-between mb-2 px-1">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                      Toca una etapa para viajar a ella:
+                    </p>
+                    <span className="text-xs font-bold text-sky-700">
+                      Etapas exploradas: {visitedStages.length} / 4
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {Object.values(STAGES_INFO).map((stage) => {
+                      const isActive = currentStageKey === stage.id;
+                      const isVisited = visitedStages.includes(stage.id);
+                      return (
+                        <button
+                          key={stage.id}
+                          onClick={() => handleSelectStage(stage.id)}
+                          className={`relative p-2.5 sm:p-3 rounded-2xl font-bold text-white shadow-md transition transform active:scale-95 flex flex-col items-center justify-center gap-1 bg-gradient-to-br ${
+                            stage.color
+                          } ${isActive ? `${stage.activeRing} scale-[1.03]` : 'opacity-90 hover:opacity-100'}`}
+                        >
+                          {isVisited && (
+                            <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-white text-emerald-600 text-xs font-black flex items-center justify-center shadow">
+                              ✓
+                            </span>
+                          )}
+                          <span className="text-2xl">{stage.emoji}</span>
+                          <span className="text-xs sm:text-sm leading-tight text-center">
+                            {stage.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Ejemplos en la Vida Diaria */}
+              <div className="bg-white rounded-3xl p-4 shadow-lg border-4 border-amber-200">
+                <div className="flex items-center gap-2 mb-2.5">
+                  <span className="text-2xl">🔍</span>
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-800 leading-tight">
+                      Ejemplos en tu vida diaria
+                    </h2>
+                    <p className="text-xs text-slate-500 font-semibold">
+                      Pulsa un ejemplo para ver cómo ocurre en casa o en el parque:
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {DAILY_EXAMPLES.map((ex) => {
+                    const isSelected = activeExample?.id === ex.id;
+                    return (
+                      <button
+                        key={ex.id}
+                        onClick={() => handleSelectExample(ex)}
+                        className={`p-3 rounded-2xl border-2 transition flex flex-col items-center text-center gap-1.5 active:scale-95 ${
+                          isSelected
+                            ? 'bg-amber-100 border-amber-500 shadow-md ring-2 ring-amber-300'
+                            : 'bg-amber-50/70 border-amber-200 hover:bg-amber-100/70'
+                        }`}
+                      >
+                        <span className="text-3xl">{ex.emoji}</span>
+                        <span className="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
+                          {ex.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
+            {/* Columna Derecha: Controles + Retroalimentación + Misión Activa */}
+            <section className="lg:col-span-5 flex flex-col gap-4">
+              {/* Controles del Clima */}
+              <div className="bg-white rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-sky-200">
+                <h2 className="text-lg sm:text-xl font-bold text-sky-900 mb-3 flex items-center gap-2">
+                  <span>🎛️</span>
+                  <span>Controles del Clima</span>
+                </h2>
+
+                {/* Control Temperatura (-10°C a 45°C) */}
+                <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 mb-3.5">
+                  <div className="flex justify-between items-center mb-1.5">
+                    <label
+                      htmlFor="temp-slider"
+                      className="font-extrabold text-amber-950 text-sm sm:text-base"
+                    >
+                      ☀️ Temperatura ({temperature}°C)
+                    </label>
+                    <span className="bg-amber-200 text-amber-950 font-extrabold px-2.5 py-0.5 rounded-full text-xs sm:text-sm">
+                      {temperature <= 2
+                        ? '❄️ Helado'
+                        : temperature < 26
+                        ? '🌤️ Templado'
+                        : '🔥 Caluroso'}
+                    </span>
+                  </div>
+
+                  <input
+                    id="temp-slider"
+                    type="range"
+                    min="-10"
+                    max="45"
+                    value={temperature}
+                    onChange={(e) => {
+                      setTemperature(Number(e.target.value));
+                      setActiveExample(null);
+                    }}
+                    className="kid-slider"
+                    style={{
+                      background: 'linear-gradient(90deg, #38bdf8 0%, #fde047 52%, #f97316 100%)'
+                    }}
+                  />
+
+                  <div className="flex justify-between text-xs font-bold text-amber-900 mt-1">
+                    <span>-10°C (Nieve)</span>
+                    <span>18°C</span>
+                    <span>45°C (Mucho Sol)</span>
+                  </div>
+                </div>
+
+                {/* Control Viento y Humedad (0% a 100%) */}
+                <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5">
+                  <div className="flex justify-between items-center mb-1.5">
+                    <label
+                      htmlFor="humidity-slider"
+                      className="font-extrabold text-sky-950 text-sm sm:text-base"
+                    >
+                      💨 Viento y Humedad ({humidityWind}%)
+                    </label>
+                    <span className="bg-sky-200 text-sky-950 font-extrabold px-2.5 py-0.5 rounded-full text-xs sm:text-sm">
+                      {humidityWind < 45
+                        ? '🍃 Despejado'
+                        : humidityWind < 75
+                        ? '☁️ Nublado'
+                        : '⛈️ Muy cargado'}
+                    </span>
+                  </div>
+
+                  <input
+                    id="humidity-slider"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={humidityWind}
+                    onChange={(e) => {
+                      setHumidityWind(Number(e.target.value));
+                      setActiveExample(null);
+                    }}
+                    className="kid-slider"
+                    style={{
+                      background: 'linear-gradient(90deg, #bae6fd 0%, #38bdf8 55%, #4f46e5 100%)'
+                    }}
+                  />
+
+                  <div className="flex justify-between text-xs font-bold text-sky-900 mt-1">
+                    <span>0% (Seco)</span>
+                    <span>50% (Nubes)</span>
+                    <span>100% (Lluvia/Nieve)</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Retroalimentación Sencilla y Visual */}
+              <div className="bg-white rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-emerald-200">
+                <div className="flex items-center gap-2.5 mb-2">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-100 flex items-center justify-center text-2xl shrink-0">
+                    {activeExample ? activeExample.emoji : currentStage.emoji}
+                  </div>
+                  <div>
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                      {activeExample ? 'Ejemplo seleccionado' : '¿Qué sucede ahora?'}
+                    </span>
+                    <h3 className="text-lg sm:text-xl font-bold text-slate-800 leading-tight">
+                      {activeExample ? activeExample.label : currentStage.title}
+                    </h3>
+                  </div>
+                </div>
+
+                <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-semibold bg-emerald-50/80 p-3.5 rounded-2xl border border-emerald-100">
+                  {activeExample ? activeExample.story : currentStage.explanation}
+                </p>
+
+                <div className="mt-3 flex items-start gap-2 bg-sky-50 p-3 rounded-2xl border border-sky-100">
+                  <span className="text-lg shrink-0">🤓</span>
+                  <p className="text-xs sm:text-sm text-sky-950 font-semibold">
+                    <strong>¿Sabías qué?</strong> {currentStage.funFact}
+                  </p>
+                </div>
+              </div>
+
+              {/* Tarjeta de Misión Actual */}
+              <div className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-indigo-300">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="inline-flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold">
+                    <span>🎯</span>
+                    <span>Misión para Ganar Trofeos</span>
+                  </span>
+                </div>
+
+                {nextPendingMission ? (
+                  <div className="bg-white/15 p-3.5 rounded-2xl border border-white/25">
+                    <p className="text-sm sm:text-base font-bold leading-snug">
+                      {nextPendingMission.emoji} {nextPendingMission.prompt}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="bg-amber-300 text-indigo-950 p-3.5 rounded-2xl text-center font-extrabold">
+                    🎉 ¡Completaste todas las misiones! Revisa tus trofeos abajo.
+                  </div>
+                )}
+              </div>
+            </section>
+          </main>
+
+          {/* ZONA DE TROFEOS (Vitrina dedicada y destacada) */}
+          <section
+            id="zona-trofeos"
+            className="max-w-7xl w-full mx-auto px-3 sm:px-6 mt-6"
+          >
+            <div className="bg-gradient-to-b from-amber-50 via-white to-amber-50/70 rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-amber-300">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-3xl shadow-md">
+                    🏆
+                  </div>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-amber-950 leading-tight">
+                      Zona de Trofeos de Gotín
+                    </h2>
+                    <p className="text-xs sm:text-sm font-semibold text-amber-800">
+                      Cumple las misiones y explora las 4 etapas para llenar tu vitrina. ¡Toca un trofeo para verlo de cerca!
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="bg-amber-200 text-amber-950 font-extrabold px-3.5 py-1.5 rounded-full text-xs sm:text-sm border border-amber-400">
+                    Conseguidos: {unlockedTrophies.length} de {TROPHIES_CATALOG.length}
+                  </span>
+                  {unlockedTrophies.length > 0 && (
+                    <button
+                      onClick={handleResetTrophies}
+                      className="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1.5 rounded-full text-xs transition"
+                      title="Reiniciar vitrina de trofeos"
+                    >
+                      🔄 Reiniciar
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Estantería / Cuadrícula de Trofeos */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                {TROPHIES_CATALOG.map((trophy) => {
+                  const isUnlocked = unlockedTrophies.includes(trophy.id);
+                  const isSelected = selectedTrophy?.id === trophy.id;
+
+                  return (
+                    <button
+                      key={trophy.id}
+                      onClick={() => setSelectedTrophy(trophy)}
+                      className={`relative rounded-2xl p-4 border-3 text-center transition-all flex flex-col items-center justify-between min-h-[168px] ${
+                        isUnlocked
+                          ? `bg-gradient-to-b ${trophy.bgGradient} text-white border-2 ${trophy.borderColor} shadow-lg hover:scale-[1.03] trophy-unlocked`
+                          : 'bg-slate-100/90 border-2 border-dashed border-slate-300 text-slate-400 hover:bg-slate-200/70'
+                      } ${isSelected ? 'ring-4 ring-sky-400' : ''}`}
+                    >
+                      {/* Insignia de estado */}
+                      <span
+                        className={`text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${
+                          isUnlocked
+                            ? 'bg-white/90 text-slate-900 shadow-sm'
+                            : 'bg-slate-200 text-slate-500'
+                        }`}
+                      >
+                        {isUnlocked ? '¡Desbloqueado!' : '🔒 Bloqueado'}
+                      </span>
+
+                      {/* Icono del trofeo */}
+                      <div
+                        className={`w-16 h-16 my-2 rounded-full flex items-center justify-center text-4xl ${
+                          isUnlocked
+                            ? 'bg-white/30 shadow-inner backdrop-blur-xs'
+                            : 'bg-slate-200/80 grayscale opacity-45'
+                        }`}
+                      >
+                        {isUnlocked ? trophy.icon : '❓'}
+                      </div>
+
+                      {/* Nombre y subtítulo */}
+                      <div>
+                        <h3
+                          className={`font-bold text-sm sm:text-base leading-tight ${
+                            isUnlocked ? 'text-white drop-shadow-xs' : 'text-slate-500'
+                          }`}
+                        >
+                          {trophy.title}
+                        </h3>
+                        <p
+                          className={`text-xs font-semibold mt-0.5 ${
+                            isUnlocked ? 'text-white/90' : 'text-slate-400'
+                          }`}
+                        >
+                          {trophy.subtitle}
+                        </p>
+                      </div>
+
+                      {/* Pedestal decorativo de vitrina */}
+                      <div
+                        className={`w-4/5 h-2 rounded-full mt-2.5 ${
+                          isUnlocked ? 'bg-black/20' : 'bg-slate-300/60'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Panel de Inspección del Trofeo Seleccionado */}
+              {selectedTrophy && (
+                <div className="mt-4 bg-white rounded-2xl p-4 border-2 border-amber-300 shadow-inner flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-4xl">
+                      {unlockedTrophies.includes(selectedTrophy.id) ? selectedTrophy.icon : '🔒'}
+                    </span>
+                    <div>
+                      <h4 className="font-bold text-slate-800 text-base sm:text-lg">
+                        {selectedTrophy.title} —{' '}
+                        <span className="text-amber-700">{selectedTrophy.subtitle}</span>
+                      </h4>
+                      <p className="text-xs sm:text-sm text-slate-600 font-semibold">
+                        {unlockedTrophies.includes(selectedTrophy.id)
+                          ? selectedTrophy.description
+                          : 'Aún no has ganado este trofeo. ¡Sigue experimentando con los controles del clima para desbloquearlo!'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setSelectedTrophy(null)}
+                    className="text-xs font-extrabold text-slate-500 hover:text-slate-800 bg-slate-100 px-3 py-1.5 rounded-full"
+                  >
+                    Cerrar detalle
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Modal de Ayuda */}
+          {showHelpModal && (
+            <div
+              className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+              onClick={() => setShowHelpModal(false)}
+            >
+              <div
+                className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 border-4 border-sky-400 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-2xl font-bold text-sky-900 flex items-center gap-2">
+                    <span>💧</span>
+                    <span>Guía rápida para exploradores</span>
+                  </h2>
+                  <button
+                    onClick={() => setShowHelpModal(false)}
+                    className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <ul className="space-y-3 text-slate-700 text-sm sm:text-base">
+                  <li className="flex items-start gap-2.5 bg-amber-50 p-3 rounded-2xl">
+                    <span className="text-xl">🎛️</span>
+                    <span>
+                      <strong>1. Cambia el clima:</strong> Mueve la <em>Temperatura (°C)</em> y la{' '}
+                      <em>Humedad</em> para ver cómo se transforma el agua en vapor, nubes, lluvia o nieve.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5 bg-sky-50 p-3 rounded-2xl">
+                    <span className="text-xl">👆</span>
+                    <span>
+                      <strong>2. Explora cada etapa:</strong> Toca el Sol, las nubes, el lago o los botones de colores para viajar directamente a esa fase.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5 bg-emerald-50 p-3 rounded-2xl">
+                    <span className="text-xl">🏆</span>
+                    <span>
+                      <strong>3. Llena tu Zona de Trofeos:</strong> Al cumplir cada misión y visitar las 4 etapas ganarás medallas especiales que se guardan en tu vitrina.
+                    </span>
+                  </li>
+                </ul>
+
+                <button
+                  onClick={() => setShowHelpModal(false)}
+                  className="mt-5 w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold py-3 rounded-2xl shadow-lg text-base transition active:scale-95"
+                >
+                  ¡A jugar y aprender! 🚀
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
